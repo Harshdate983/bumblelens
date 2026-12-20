@@ -19,9 +19,6 @@ face_emotion_detection/logs/
 # ---------- Self-signed HTTPS certs (contains a private key) ----------
 face_emotion_detection/certs/
 
-# ---------- Streamlit secrets ----------
-.streamlit/secrets.toml
-
 # ---------- OS / editors ----------
 .DS_Store
 Thumbs.db

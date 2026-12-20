@@ -57,7 +57,6 @@ emotion app/
     ├── emotion_service.py                DeepFace wrapper: warmup, analyze, annotate
     ├── web_store.py                      local JSON album storage
     ├── app.py / detector.py / config.py  desktop OpenCV app
-    ├── streamlit_app.py                  legacy Streamlit UI
     ├── requirements.txt
     └── web_ui/                           HTML/CSS/JS frontend (see web_ui/README.md)
         ├── pages/                        landing, auth, capture, album, analytics, profile, admin

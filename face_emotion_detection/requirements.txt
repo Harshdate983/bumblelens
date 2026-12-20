@@ -6,5 +6,3 @@ fastapi==0.115.6
 uvicorn==0.34.0
 python-multipart==0.0.20
 cryptography>=42.0
-streamlit==1.40.0
-pyarrow==17.0.0
