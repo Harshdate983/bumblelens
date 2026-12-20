@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211440">
+  <title>BumbleLens — Profile</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/app.css">
+  <link rel="stylesheet" href="../../assets/dashboard.css">
+</head>
+<body data-page="profile">
+  <div id="appNav"></div>
+
+  <main class="container page">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">Profile</span>
+        <h1 class="page-title">Your corner 💛</h1>
+        <p class="page-sub">Manage your local BumbleLens account and the memories saved on this device.</p>
+      </div>
+    </header>
+
+    <div class="profile-grid">
+      <!-- Summary -->
+      <section class="card card-pad" aria-label="Account summary">
+        <div class="profile-hero">
+          <div class="avatar-xl" id="profileAvatar" aria-hidden="true">H</div>
+          <div style="min-width:0">
+            <h2 class="profile-name" id="profileName">Honey</h2>
+            <p class="profile-email" id="profileEmail">honey@bumblelens.app</p>
+            <div class="profile-badges">
+              <span class="chip" id="profileRole">👑 Owner</span>
+              <span class="chip" id="profileJoined">Joined Dec 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="mini-stat"><strong id="pTotal">–</strong><span>Total snaps</span></div>
+          <div class="mini-stat"><strong id="pTopMood">–</strong><span>Top mood</span></div>
+          <div class="mini-stat"><strong id="pLast">–</strong><span>Last scan</span></div>
+        </div>
+      </section>
+
+      <div class="profile-col">
+        <!-- Edit -->
+        <section class="card card-pad">
+          <h2 class="card-title">Edit profile</h2>
+          <p class="card-sub">This only changes the name and email shown in your local app.</p>
+          <form id="profileForm" class="stack-form" novalidate>
+            <div class="field">
+              <label for="editName">Display name</label>
+              <input id="editName" class="input" type="text" maxlength="24" autocomplete="nickname" required>
+            </div>
+            <div class="field">
+              <label for="editEmail">Email</label>
+              <input id="editEmail" class="input" type="email" autocomplete="email" required>
+            </div>
+            <p class="form-error" id="profileError" role="alert" hidden></p>
+            <div>
+              <button class="btn btn-primary" type="submit">Save changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Account -->
+        <section class="card card-pad">
+          <h2 class="card-title">Account</h2>
+          <p class="card-sub">Demo accounts live in this browser only. Cloud sign-in with Supabase arrives when the online backend is connected.</p>
+          <div class="account-row">
+            <span>Session</span>
+            <button class="btn btn-secondary btn-sm" id="logoutBtn2" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="m15 16 4-4-4-4"/><path d="M19 12H9"/></svg>
+              Log out
+            </button>
+          </div>
+        </section>
+
+        <!-- Danger zone -->
+        <section class="card card-pad danger-zone">
+          <h2 class="card-title">Danger zone</h2>
+          <p class="card-sub">Wipe every saved snap and mood chart from this device. This cannot be undone.</p>
+          <button class="btn btn-danger" id="wipeBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"/><path d="M10 11v5.5"/><path d="M14 11v5.5"/></svg>
+            Delete all my data
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot">BumbleLens, made with 💛 for Honey</footer>
+
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/profile.js"></script>
+</body>
+</html>

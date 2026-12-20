@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211440">
+  <title>BumbleLens — Capture</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/app.css">
+  <link rel="stylesheet" href="../../assets/capture.css">
+</head>
+<body data-page="capture">
+  <div id="appNav"></div>
+
+  <main class="container page">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">Mood Camera</span>
+        <h1 class="page-title">Capture a mood</h1>
+        <p class="page-sub">Strike a pose — solo or with your favourite person. Bumble reads every face in the frame.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" href="../history/History.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="m21 15.2-4.6-4.2L7.2 19.5"/></svg>
+          View album
+        </a>
+      </div>
+    </header>
+
+    <div class="capture-grid">
+
+      <!-- CAMERA -->
+      <section class="card stage-card" aria-label="Camera">
+        <div class="stage-head">
+          <div class="stage-title">
+            <img class="mascot-mini" src="../../images/bumble_camera.png" alt="">
+            <span>Mood camera</span>
+          </div>
+          <span class="chip" aria-live="polite">
+            <span class="stage-dot is-warn" id="statusDot"></span>
+            <span id="statusText">Starting…</span>
+          </span>
+        </div>
+
+        <!-- Shown on LAN http:// (phone) where live camera needs HTTPS -->
+        <div class="notice" id="insecureNotice" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/></svg>
+          <div>
+            <strong>Live preview needs HTTPS on your phone.</strong><br>
+            You opened the app on a network address, so the browser blocks live camera preview.
+            Tap <strong>Take Photo</strong> to use your phone's own camera app — or restart the server with
+            <code>python server.py --https</code> for live preview.
+          </div>
+        </div>
+
+        <!-- Shown when the camera is blocked / missing / busy -->
+        <div class="notice" id="cameraNotice" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/></svg>
+          <div><strong id="cameraNoticeTitle">Camera unavailable</strong><br><span id="cameraNoticeText"></span></div>
+        </div>
+
+        <div class="camera-frame" id="cameraFrame">
+          <video id="video" class="is-mirrored" autoplay playsinline muted hidden></video>
+          <img id="shotPreview" class="camera-shot" alt="Your photo preview" hidden>
+
+          <div class="camera-placeholder" id="placeholder">
+            <div class="cam-orb" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+            </div>
+            <strong id="placeholderTitle">Getting your camera ready…</strong>
+            <p id="placeholderText">Allow camera access when your browser asks.</p>
+            <div class="placeholder-actions" id="placeholderActions" hidden>
+              <label class="btn btn-primary" for="cameraInput">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+                Take Photo
+              </label>
+              <label class="btn btn-secondary" for="galleryInput">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M4.5 19.5h15"/></svg>
+                Upload photo
+              </label>
+            </div>
+          </div>
+
+          <span class="camera-badge" id="cameraBadge" hidden><span class="dot"></span><span id="cameraBadgeText">Live</span></span>
+        </div>
+
+        <!-- Live camera controls -->
+        <div class="shutter-bar" id="shutterBar" hidden>
+          <button type="button" class="icon-btn" id="flipBtn" aria-label="Switch camera" title="Switch camera" hidden>
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.4-2h7.2l1.4 2h3a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 4 8.5Z"/><path d="M9.5 14a2.8 2.8 0 0 1 4.8-2"/><path d="M14.5 14a2.8 2.8 0 0 1-4.8 2"/><path d="M14.3 10.5v1.7h-1.7"/><path d="M9.7 17.5v-1.7h1.7"/></svg>
+          </button>
+          <button type="button" class="shutter-btn" id="shutterBtn" aria-label="Take photo" title="Take photo">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="uploadBtn" aria-label="Upload a photo" title="Upload a photo">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M4.5 19.5h15"/></svg>
+          </button>
+        </div>
+
+        <!-- Fallback controls (phone on http, or camera blocked) -->
+        <div class="capture-actions" id="fallbackActions" hidden>
+          <label class="btn btn-primary" for="cameraInput">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+            Take Photo
+          </label>
+          <label class="btn btn-secondary" for="galleryInput">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M4.5 19.5h15"/></svg>
+            Choose Photo
+          </label>
+        </div>
+
+        <input id="cameraInput" class="visually-hidden" type="file" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
+        <input id="galleryInput" class="visually-hidden" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+        <p class="capture-tip">Tip: good lighting and a centred face give the clearest mood read.</p>
+      </section>
+
+      <!-- RESULT -->
+      <aside class="card result-card" id="resultCard" aria-label="Mood result">
+        <div class="result-head">
+          <h2 class="card-title">Your mood read</h2>
+          <span class="chip" id="resultMeta" hidden>Saved 💾</span>
+        </div>
+
+        <!-- Empty -->
+        <div class="state" id="emptyState">
+          <div class="empty-emoji">🔮</div>
+          <strong class="state-title">Waiting for a snap</strong>
+          <p>Take or upload a photo and Bumble will read your mood in seconds.</p>
+          <div class="legend-moods" id="legendMoods"></div>
+        </div>
+
+        <!-- Loading -->
+        <div class="state" id="loadingState" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <strong class="state-title">Reading your vibes…</strong>
+          <p>The first scan can take up to 30 seconds while the AI model wakes up. Later scans are much faster.</p>
+        </div>
+
+        <!-- Error -->
+        <div class="state" id="errorState" hidden>
+          <div class="empty-emoji error-emoji">🙈</div>
+          <strong class="state-title" id="errorTitle">Oops!</strong>
+          <p id="errorText"></p>
+          <button class="btn btn-primary" id="errorRetryBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L21 10"/></svg>
+            Try again
+          </button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-view" id="resultState" hidden>
+          <div class="result-photo"><img id="resultImg" alt="Your analyzed photo"></div>
+          <div class="result-top">
+            <div class="result-mood">
+              <span class="mood-emoji" id="resultEmoji" aria-hidden="true">😊</span>
+              <div style="min-width:0">
+                <strong class="result-caption" id="resultCaption">Certified cutie</strong>
+                <div class="result-tags">
+                  <span class="mood-chip" id="resultChip">😊 Happy</span>
+                  <span class="chip" id="resultFaces">1 face</span>
+                </div>
+              </div>
+            </div>
+            <div class="confidence"><strong id="resultConf">0%</strong><span>confidence</span></div>
+          </div>
+          <p class="verdict" id="resultVerdict"></p>
+          <div class="bars" id="resultBars"></div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="againBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+              Snap again
+            </button>
+            <a class="btn btn-secondary" href="../history/History.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="m21 15.2-4.6-4.2L7.2 19.5"/></svg>
+              View album
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-foot">BumbleLens, made with 💛 for Honey</footer>
+
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/capture.js"></script>
+</body>
+</html>

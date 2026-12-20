@@ -1,0 +1,30 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Virtual environments ----------
+face_emotion_detection/venv/
+venv/
+.venv/
+
+# ---------- Local app data (personal photos + scan history) ----------
+# Everything the app saves lives here; it stays on your machine only.
+face_emotion_detection/data/
+face_emotion_detection/logs/
+
+# ---------- Self-signed HTTPS certs (contains a private key) ----------
+face_emotion_detection/certs/
+
+# ---------- Streamlit secrets ----------
+.streamlit/secrets.toml
+
+# ---------- OS / editors ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

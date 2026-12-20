@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211440">
+  <meta name="description" content="BumbleLens reads your mood from a selfie — seven emotions, playful verdicts and a private mood album.">
+  <title>BumbleLens — Let's See How Honey Is Feeling</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/app.css">
+  <link rel="stylesheet" href="../../assets/landing.css">
+</head>
+<body data-page="landing">
+
+  <header class="container landing-nav">
+    <nav class="topbar" aria-label="Primary">
+      <a class="brand" href="LandingPage.html" aria-label="BumbleLens home">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <ellipse cx="17" cy="21" rx="10" ry="7" transform="rotate(-24 17 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="47" cy="21" rx="10" ry="7" transform="rotate(24 47 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+          <circle cx="32" cy="37" r="20" fill="#FFD166"/>
+          <circle cx="32" cy="34" r="11" fill="#2A1B4D" stroke="#FF8FC7" stroke-width="3"/>
+          <circle cx="32" cy="34" r="6" fill="#7DE3FF"/>
+          <circle cx="29" cy="31" r="2.4" fill="#fff"/>
+        </svg>
+        <span class="brand-name">BumbleLens</span>
+      </a>
+      <div class="landing-links">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+      </div>
+      <div class="landing-auth" id="landingAuth"></div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">💛 Made for couples to play with</span>
+        <h1>Let's see how <span class="grad-text">Honey</span> is feeling 💛</h1>
+        <p class="hero-lead">Snap a selfie and BumbleLens reads the room — seven moods, playful verdicts, and a private album of your favourite faces.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../capture/Capture.html" data-start><span class="icon-wrap">📷</span> Start Scanning</a>
+          <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
+        </div>
+        <div class="hero-points">
+          <span>✨ 7 moods</span>
+          <span>⚡ Results in seconds</span>
+          <span>🔒 Saved on your device</span>
+        </div>
+      </div>
+
+      <!-- Clean illustrated preview card: no personal photos -->
+      <div class="hero-visual" aria-label="Preview of a BumbleLens mood read">
+        <div class="mock-card">
+          <div class="mock-head">
+            <span class="mock-title">
+              <img class="mascot-mini" src="../../images/bumble_camera.png" alt="">
+              BumbleLens
+            </span>
+            <span class="mock-live">● Preview</span>
+          </div>
+
+          <div class="mock-mood">
+            <div class="mock-emoji" aria-hidden="true">😊</div>
+            <div class="mock-mood-copy">
+              <strong>Certified cutie</strong>
+              <span>Happy · 87% confident</span>
+            </div>
+          </div>
+
+          <div class="bars" aria-hidden="true">
+            <div class="bar-row is-top">
+              <span class="bar-label"><span>😊</span> Happy</span>
+              <div class="bar-track"><div class="bar-fill" style="width:87%;background:#FFD93D"></div></div>
+              <span class="bar-pct">87%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label"><span>😲</span> Surprise</span>
+              <div class="bar-track"><div class="bar-fill" style="width:8%;background:#FFA94D"></div></div>
+              <span class="bar-pct">8%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label"><span>😐</span> Neutral</span>
+              <div class="bar-track"><div class="bar-fill" style="width:5%;background:#B8C0CC"></div></div>
+              <span class="bar-pct">5%</span>
+            </div>
+          </div>
+
+          <div class="mock-verdict">
+            <span>Bumble's verdict</span>
+            <strong>Keep glowing, cutie ✨</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="section-head">
+        <h2>Three little steps to a mood read</h2>
+        <p>No setup, no guesswork — just your face and a few seconds.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h3>Snap</h3>
+          <p>Open the camera on your phone or laptop and strike a pose — solo or squeezed in together.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h3>Read</h3>
+          <p>BumbleLens finds every face and scores all seven emotions, with a confidence score for each.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h3>Giggle</h3>
+          <p>Get a playful verdict like “Danger! Bring snacks” and keep the memory in your private album.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>Small app, big mood energy</h2>
+        <p>Everything you need to turn everyday faces into a mood diary.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.5L13 3Z"/></svg></div>
+          <h3>Instant mood reading</h3>
+          <p>Real face detection with a happy, sad, angry, fear, surprise, disgust or neutral score for every face in the frame.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon cyan"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="m21 15.2-4.6-4.2L7.2 19.5"/></svg></div>
+          <h3>Private mood album</h3>
+          <p>Every goofy grin and dramatic pout is saved locally with its Mood, confidence and annotated photo — filter, revisit or export any time.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon yellow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-9"/></svg></div>
+          <h3>Mood charts</h3>
+          <p>See which moods show up most, which weekday you smile the brightest, and how your confidence trends over time.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+      <img class="mascot-badge" src="../../images/bumble_wave.png" alt="Bumble waving">
+      <h2>Ready to make Honey smile?</h2>
+      <p>Open the camera, strike your cutest face and start building your mood album together.</p>
+      <a class="btn btn-primary btn-lg" href="../capture/Capture.html" data-start>📷 Start Scanning</a>
+    </section>
+  </main>
+
+  <footer class="landing-foot">BumbleLens, made with 💛 for Honey</footer>
+
+  <script src="../../assets/common.js"></script>
+  <script>
+    (function () {
+      const user = getUser();
+      const auth = document.getElementById("landingAuth");
+      auth.innerHTML = user
+        ? `<a class="btn btn-primary btn-sm" href="../capture/Capture.html">${icon("camera")} Open camera</a>
+           <a class="user-btn" href="../profile/Profile.html" aria-label="Open profile">${avatarHtml(user)}<span class="user-name">${esc(user.name)}</span></a>`
+        : `<a class="btn btn-ghost btn-sm" href="../login-signup/LoginSignUp.html">Log in</a>
+           <a class="btn btn-primary btn-sm" href="../login-signup/LoginSignUp.html?tab=signup">Sign up</a>`;
+      const startHref = user
+        ? "../capture/Capture.html"
+        : "../login-signup/LoginSignUp.html?next=" + encodeURIComponent("../capture/Capture.html");
+      document.querySelectorAll("[data-start]").forEach((a) => { a.href = startHref; });
+    })();
+  </script>
+</body>
+</html>

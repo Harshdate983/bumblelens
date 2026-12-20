@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211440">
+  <title>BumbleLens — Log in or Sign up</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/app.css">
+  <link rel="stylesheet" href="../../assets/landing.css">
+</head>
+<body data-page="auth">
+
+  <main class="auth-wrap">
+    <section class="auth-card" aria-label="Account access">
+
+      <!-- Brand panel -->
+      <aside class="auth-side">
+        <a class="brand" href="../landing-page/LandingPage.html" aria-label="BumbleLens home">
+          <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <ellipse cx="17" cy="21" rx="10" ry="7" transform="rotate(-24 17 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+            <ellipse cx="47" cy="21" rx="10" ry="7" transform="rotate(24 47 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+            <circle cx="32" cy="37" r="20" fill="#FFD166"/>
+            <circle cx="32" cy="34" r="11" fill="#2A1B4D" stroke="#FF8FC7" stroke-width="3"/>
+            <circle cx="32" cy="34" r="6" fill="#7DE3FF"/>
+            <circle cx="29" cy="31" r="2.4" fill="#fff"/>
+          </svg>
+          <span class="brand-name">BumbleLens</span>
+        </a>
+        <img class="auth-mascot" src="../../images/bumble_wave.png" alt="Bumble the bee waving">
+        <h2>Hii cutie! 💛</h2>
+        <p>Your private mood studio — snap goofy faces, collect memories, and see which mood wins.</p>
+        <ul class="auth-perks">
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Real face &amp; emotion reading</li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Private album saved on this device</li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Playful mood charts &amp; streaks</li>
+        </ul>
+        <a class="auth-back" href="../landing-page/LandingPage.html">← Back home</a>
+      </aside>
+
+      <!-- Forms -->
+      <div class="auth-main">
+        <div class="auth-mobile-head">
+          <a class="brand" href="../landing-page/LandingPage.html">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <ellipse cx="17" cy="21" rx="10" ry="7" transform="rotate(-24 17 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+              <ellipse cx="47" cy="21" rx="10" ry="7" transform="rotate(24 47 21)" fill="#7DE3FF" fill-opacity="0.8" stroke="#fff" stroke-width="2"/>
+              <circle cx="32" cy="37" r="20" fill="#FFD166"/>
+              <circle cx="32" cy="34" r="11" fill="#2A1B4D" stroke="#FF8FC7" stroke-width="3"/>
+              <circle cx="32" cy="34" r="6" fill="#7DE3FF"/>
+              <circle cx="29" cy="31" r="2.4" fill="#fff"/>
+            </svg>
+            <span class="brand-name">BumbleLens</span>
+          </a>
+          <a class="icon-btn" href="../landing-page/LandingPage.html" aria-label="Back home">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="segmented auth-tabs" role="tablist" aria-label="Log in or sign up">
+          <button type="button" role="tab" data-tab="login" class="is-active" aria-selected="true">Log in</button>
+          <button type="button" role="tab" data-tab="signup" aria-selected="false">Sign up</button>
+        </div>
+
+        <!-- LOG IN -->
+        <form id="loginForm" class="auth-form" novalidate>
+          <h2>Welcome back 💛</h2>
+          <p class="muted">Log in to open your camera and mood album.</p>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="honey@bumblelens.app" required>
+          </div>
+          <div class="field">
+            <label for="loginPass">Password</label>
+            <div class="pass-wrap">
+              <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="Your password" required>
+              <button type="button" class="pass-toggle" data-for="loginPass" aria-label="Show password">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Log in</button>
+          <button class="btn btn-secondary btn-block" type="button" id="demoBtn">Try the demo as Honey ✨</button>
+          <p class="demo-note">Local demo: accounts stay in this browser only — nothing leaves your device.</p>
+        </form>
+
+        <!-- SIGN UP -->
+        <form id="signupForm" class="auth-form" novalidate hidden>
+          <h2>Join BumbleLens ✨</h2>
+          <p class="muted">Create a local account and start your mood album.</p>
+          <div class="field">
+            <label for="suName">Display name</label>
+            <input id="suName" class="input" type="text" autocomplete="nickname" maxlength="24" placeholder="e.g. Honey" required>
+          </div>
+          <div class="field">
+            <label for="suEmail">Email</label>
+            <input id="suEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="suPass">Password</label>
+            <div class="pass-wrap">
+              <input id="suPass" class="input" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+              <button type="button" class="pass-toggle" data-for="suPass" aria-label="Show password">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="suPass2">Confirm password</label>
+            <input id="suPass2" class="input" type="password" autocomplete="new-password" placeholder="Type it once more" required>
+          </div>
+          <p class="form-error" id="signupError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Create account</button>
+          <p class="demo-note">Your account and photos are stored on this device. Cloud accounts arrive with the Supabase phase.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211440">
+  <title>BumbleLens — Admin Panel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/app.css">
+  <link rel="stylesheet" href="../../assets/dashboard.css">
+</head>
+<body data-page="admin">
+  <div id="appNav"></div>
+
+  <main class="container page">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">Admin</span>
+        <h1 class="page-title">Admin overview</h1>
+        <p class="page-sub">A live look at this BumbleLens instance — model status, saved logs and your overall mood mix.</p>
+        <span class="admin-note">
+          <svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+          Local single-device instance · all data stays on this machine
+        </span>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-secondary" id="refreshBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L21 10"/></svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-admin -->
+    <div id="adminDenied" class="card empty-state" hidden>
+      <img src="../../images/bumble_admin.png" alt="" style="width:104px;height:104px;object-fit:contain;margin:0 auto 2px">
+      <strong class="empty-title">Admins only</strong>
+      <p>The admin overview belongs to the owner account. Log out and choose “Try the demo as Honey” on the login page, or sign in with honey@bumblelens.app.</p>
+      <div class="head-actions" style="justify-content:center">
+        <a class="btn btn-primary" href="../capture/Capture.html">Go to camera</a>
+        <a class="btn btn-secondary" href="../profile/Profile.html">Open profile</a>
+      </div>
+    </div>
+
+    <!-- Admin data -->
+    <div id="adminBody" hidden>
+      <div class="stats-grid">
+        <article class="card stat-card">
+          <div class="stat-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+          </div>
+          <div class="stat-label">Total snaps</div>
+          <div class="stat-value" id="adTotal">–</div>
+          <div class="stat-sub" id="adTotalSub">no snaps yet</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-icon cyan" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></svg>
+          </div>
+          <div class="stat-label">Faces detected</div>
+          <div class="stat-value" id="adFaces">–</div>
+          <div class="stat-sub" id="adFacesSub">across analyzed photos</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-icon yellow" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9 9.6v.1"/><path d="M15 9.6v.1"/></svg>
+          </div>
+          <div class="stat-label">Top global mood</div>
+          <div class="stat-value is-text" id="adMood">–</div>
+          <div class="stat-sub" id="adMoodSub">no moods yet</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-icon mint" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.5L13 3Z"/></svg>
+          </div>
+          <div class="stat-label">AI model</div>
+          <div class="stat-value is-text" id="adModel"><span class="status-dot is-warn"></span> Checking…</div>
+          <div class="stat-sub" id="adModelSub">server health</div>
+        </article>
+      </div>
+
+      <div class="admin-grid">
+        <section class="card card-pad">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Recent logs</h2>
+              <p class="card-sub">Click any row to inspect the full mood breakdown</p>
+            </div>
+            <span class="chip" id="adLogCount"></span>
+          </div>
+          <div class="table-wrap" id="adTableWrap">
+            <table class="data" aria-label="Recent emotion logs">
+              <thead>
+                <tr><th>Photo</th><th>Mood</th><th>Confidence</th><th>Faces</th><th>Date</th></tr>
+              </thead>
+              <tbody id="adLogBody"></tbody>
+            </table>
+          </div>
+          <p class="muted" id="adLogEmpty" hidden style="padding:16px 4px;font-size:13.5px">No snaps yet — logs appear as soon as someone uses the camera.</p>
+        </section>
+
+        <section class="card card-pad">
+          <h2 class="card-title">Global emotion mix</h2>
+          <p class="card-sub">All saved snaps on this device</p>
+          <div class="mix-list" id="adMix"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot">BumbleLens, made with 💛 for Honey</footer>
+
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/admin.js"></script>
+</body>
+</html>
