@@ -1,0 +1,21 @@
+# Runtime dependencies for the Hugging Face Space (Linux, Python 3.11).
+# Local/desktop installs use requirements.txt instead.
+#
+# Why the older FastAPI/pydantic/Gradio pins?
+#   TensorFlow 2.13.1 requires typing-extensions<4.6.0, while FastAPI >= 0.104
+#   and newer Gradio need >= 4.8. Pinning this stack keeps the whole Space
+#   resolvable in one pip pass while running the same DeepFace/TF version as
+#   the local app.
+gradio==3.50.2
+fastapi==0.103.2
+pydantic==1.10.18
+typing-extensions==4.5.0
+uvicorn==0.34.0
+python-multipart==0.0.20
+
+# Face & emotion detection
+deepface==0.0.79
+tensorflow==2.13.1
+opencv-python==4.10.0.84
+numpy==1.24.3
+pandas<3

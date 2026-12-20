@@ -44,6 +44,38 @@ The first scan downloads/loads the DeepFace model and can take ~30 s; later scan
 On a plain `http://<lan-ip>:8000` phone link the browser blocks live preview, so the UI
 automatically offers **Take Photo** (native camera app) and **Choose Photo** instead.
 
+## Deploy to Hugging Face Spaces (free, no Docker)
+
+The web app also runs on **Hugging Face Spaces** using its **Gradio SDK** as a managed
+Python 3.11 host — no Dockerfile and no Docker on your machine. The Space serves the
+same FastAPI app at `https://<your-space>.hf.space` with trusted HTTPS, so live camera
+works on phones.
+
+1. Create a free Hugging Face account and a **WRITE** token
+   (<https://huggingface.co/settings/tokens>).
+2. From `face_emotion_detection/`, install the deploy helper and push the Space:
+
+   ```powershell
+   cd face_emotion_detection
+   .\venv\Scripts\pip install -r requirements-deploy.txt
+   .\venv\Scripts\python.exe deploy_hf.py --watch
+   ```
+
+The script prompts for your token if you are not logged in, builds a clean bundle in
+`.hf_space_build/` (app code + `web_ui/` + cloud requirements + Space metadata — never
+`data/`, `certs/`, `logs/` or `venv/`), creates the Space on first run and uploads it.
+Use `--dry-run` to inspect the bundle without uploading, `--name <space>` to choose a
+different Space name, or `HF_TOKEN` / `--token` for non-interactive auth.
+
+Hosted demo notes:
+
+- The album and demo accounts live on the Space's **ephemeral** disk and reset when the
+  Space restarts or rebuilds. Persistent accounts + storage (Supabase) are the next phase.
+- Free CPU Spaces sleep after inactivity; the first visit wakes the app in ~30–60 s, and
+  the first scan warms up the DeepFace model (~30 s).
+- `requirements-hf.txt` pins the Space's own stack (Gradio 3.50.2 runtime, FastAPI
+  0.103.2, pydantic 1.10) because TensorFlow 2.13.1 requires `typing-extensions<4.6`.
+
 ## Project structure
 
 ```
@@ -53,11 +85,16 @@ emotion app/
 ├── srs/                                  requirements & design document (+ PDF)
 └── face_emotion_detection/
     ├── server.py                         FastAPI backend + static web host
+    ├── hf_app.py                         Hugging Face Spaces entry (FastAPI on port 7860)
+    ├── deploy_hf.py                      builds + uploads the Space bundle (no Docker)
     ├── make_cert.py                      self-signed HTTPS cert helper (phone camera)
     ├── emotion_service.py                DeepFace wrapper: warmup, analyze, annotate
     ├── web_store.py                      local JSON album storage
     ├── app.py / detector.py / config.py  desktop OpenCV app
-    ├── requirements.txt
+    ├── requirements.txt                  local web + desktop dependencies (Windows)
+    ├── requirements-hf.txt               cloud-only Linux pins for the Hugging Face Space
+    ├── requirements-deploy.txt           huggingface_hub for deploy_hf.py
+    ├── hf_packages.txt                   apt libs for OpenCV on the Space
     └── web_ui/                           HTML/CSS/JS frontend (see web_ui/README.md)
         ├── pages/                        landing, auth, capture, album, analytics, profile, admin
         ├── assets/                       design system + page scripts
@@ -66,9 +103,11 @@ emotion app/
 
 ## Privacy
 
-`data/` (your photos + `history.json`), `logs/`, `certs/` (private key) and the virtual
-environment are **git-ignored** — scans never leave your machine and are never committed.
-The web UI uses only mascot images; there are no stock or personal photos in the repo.
+`data/` (your photos + `history.json`), `logs/`, `certs/` (private key), the virtual
+environment and the deploy staging folder `.hf_space_build/` are **git-ignored** — scans
+never leave your machine and are never committed. `deploy_hf.py` copies only an explicit
+allow-list of app files, so local photos can never end up in a Space upload. The web UI
+uses only mascot images; there are no stock or personal photos in the repo.
 
 ## Notes
 

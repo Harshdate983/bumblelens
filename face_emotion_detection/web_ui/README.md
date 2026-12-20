@@ -23,6 +23,13 @@ phone URL on your Wi-Fi (e.g. `http://192.168.1.20:8000`). Press `Ctrl+C` to sto
 > Your phone and computer must be on the same Wi-Fi network. Allow Python through
 > Windows Firewall the first time Windows asks.
 
+## Hosted demo (Hugging Face Spaces)
+
+`../deploy_hf.py` uploads this UI together with the FastAPI backend to a free Hugging Face
+Space (Gradio SDK, no Docker). The Space URL (`https://<your-space>.hf.space`) is trusted
+HTTPS, so the live camera works on phones with no certificate warning. The hosted album is
+shared and stored on the Space's ephemeral disk — it resets when the Space restarts.
+
 ## Using the camera on your phone 📱
 
 Browsers only allow a **live camera preview** (`getUserMedia`) on secure pages:
@@ -79,7 +86,9 @@ replaced by Supabase Auth when the online backend is connected.
   and the Admin page shows an "Admins only" card if opened directly.
 - Any account starting with `honey` (e.g. `honey@…`) is treated as the owner.
 
-Album data is **not** per-account yet — it is one local album stored by the server.
+Album data is **not** per-account yet — it is one local album stored by the server. On the
+hosted Hugging Face demo the album is shared by all visitors and resets whenever the Space
+restarts.
 
 ## Backend API (in `../server.py`)
 
@@ -140,7 +149,8 @@ cards. All tokens and shared components live in `assets/app.css`.
 
 ## Related files (parent folder)
 
-- `server.py` — FastAPI app + static hosting + API
+- `server.py` — FastAPI app + static hosting + API (`PORT` env var supported)
+- `hf_app.py` / `deploy_hf.py` / `requirements-hf.txt` — Hugging Face Spaces (Gradio SDK) entry + deploy helper + cloud pins
 - `make_cert.py` — self-signed HTTPS certificate helper for phone live preview
 - `emotion_service.py` — DeepFace wrapper (`warmup`, `analyze_image`, `annotate_image`, `compress_image`)
 - `web_store.py` — JSON album storage (`save_entry`, `load_entries`, `delete_entry`, `delete_all_entries`)

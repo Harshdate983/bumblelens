@@ -56,7 +56,9 @@ def save_entry(image_bytes, annotated_bytes, analysis):
         "face_count": analysis.get("face_count", len(faces)),
         "faces": faces,
         "processing_time_ms": analysis.get("processing_time_ms", 0),
-        "created_at": datetime.now().isoformat(timespec="seconds"),
+        # Timezone-aware ISO timestamp so browsers show the correct local time
+        # even when the server runs in another timezone (e.g. Hugging Face Spaces).
+        "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
 
     entries = _load()

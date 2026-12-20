@@ -4,7 +4,8 @@ BumbleLens web server — FastAPI backend for the HTML UI in web_ui/.
 Run:
     .\\venv\\Scripts\\python.exe server.py                # http://localhost:8000 + LAN http://<ip>:8000
     .\\venv\\Scripts\\python.exe server.py --https        # same, but HTTPS (needed for live phone camera)
-    .\\venv\\Scripts\\python.exe server.py --port 8080
+    .\\venv\\Scripts\\python.exe server.py --port 8080    # or set the PORT environment variable
+    .\\venv\\Scripts\\python.exe hf_app.py                # Hugging Face Spaces entry -> port 7860
 
 Endpoints
     GET  /                           -> web_ui/index.html (redirects to landing page)
@@ -93,9 +94,13 @@ def _public_entry(entry: dict) -> dict:
 
 def _parse_dt(iso):
     try:
-        return datetime.fromisoformat(str(iso))
+        dt = datetime.fromisoformat(str(iso))
     except Exception:
         return None
+    if dt.tzinfo is None:
+        # Entries written before timezone-aware timestamps are server-local time.
+        dt = dt.astimezone()
+    return dt
 
 
 def _best_streak(entries) -> int:
@@ -115,7 +120,7 @@ def _best_streak(entries) -> int:
 
 def _compute_analytics(range_key: str) -> dict:
     all_entries = _ws.list_entries()  # newest first
-    now = datetime.now()
+    now = datetime.now().astimezone()
 
     if range_key == "7":
         cutoff = now - timedelta(days=7)
@@ -316,7 +321,8 @@ app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web_ui")
 def main():
     parser = argparse.ArgumentParser(description="BumbleLens web server")
     parser.add_argument("--host", default="0.0.0.0", help="bind address (default 0.0.0.0 = reachable from your phone)")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")),
+                        help="port to listen on (default: $PORT or 8000)")
     parser.add_argument("--https", action="store_true", help="serve HTTPS with a self-signed certificate (for live phone camera)")
     args = parser.parse_args()
 

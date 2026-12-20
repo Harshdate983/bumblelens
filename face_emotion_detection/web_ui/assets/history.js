@@ -41,9 +41,10 @@
     if (state.filter !== "all") {
       list = list.filter((e) => String(e.dominant_emotion || "").toLowerCase() === state.filter);
     }
-    if (state.sort === "oldest") list.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    const ts = (e) => { const t = new Date(e.created_at).getTime(); return isNaN(t) ? 0 : t; };
+    if (state.sort === "oldest") list.sort((a, b) => ts(a) - ts(b));
     else if (state.sort === "confidence") list.sort((a, b) => Number(b.confidence || 0) - Number(a.confidence || 0));
-    else list.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    else list.sort((a, b) => ts(b) - ts(a));
     return list;
   }
 
