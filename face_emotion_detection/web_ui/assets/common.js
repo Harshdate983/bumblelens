@@ -12,6 +12,7 @@ const MOODS = {
 };
 const MOOD_ORDER = ["happy", "surprise", "angry", "sad", "fear", "disgust", "neutral"];
 const BL_USER_KEY = "bumblelens.user.v1";
+const BL_SESSION_KEY = "bumblelens.session.v1";
 
 const ICONS = {
   camera: '<path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/>',
@@ -35,7 +36,7 @@ const ICONS = {
   flame: '<path d="M12 21c3.9 0 6.5-2.5 6.5-6.2 0-3-1.8-5.1-4-7.3-.6 1.3-1.4 2-2.2 2.4.2-2.6-.9-5.1-3.3-6.9.1 2.8-1.3 4.9-2.6 6.9A6.4 6.4 0 0 0 5.5 15c.1 3.6 2.7 6 6.5 6Z"/>',
   arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
-  flip: '<path d="M4 8.5h3l1.4-2h7.2l1.4 2h3a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 4 8.5Z"/><path d="M9.5 14a2.8 2.8 0 0 1 4.8-2"/><path d="M14.5 14a2.8 2.8 0 0 1-4.8 2"/><path d="M14.3 10.5v1.7h-1.7"/><path d="M9.7 17.5v-1.7h1.7"/>',
+  flip: '<path d="M4 8.5h3l1.4-2h7.2l1.4 2h3a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 4 8.5Z"/><path d="M9.5 14a2.8 2.8 0 0 1 4.8-2"/><path d="M14.3 10.5v1.7h-1.7"/><path d="M9.7 17.5v-1.7h1.7"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9 9.6v.1"/><path d="M15 9.6v.1"/>',
   eye: '<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
   eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.8 3.5"/><path d="M6.3 7.7A16 16 0 0 0 2.5 12S6 18 12 18a9.4 9.4 0 0 0 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
@@ -84,20 +85,6 @@ function dateKey(d) {
   return `${dt.getFullYear()}-${m}-${day}`;
 }
 
-/* ---------- API ---------- */
-async function apiJson(url, options) {
-  let res;
-  try {
-    res = await fetch(url, options);
-  } catch (err) {
-    throw new Error("Could not reach the BumbleLens server. Is server.py still running?");
-  }
-  let data = null;
-  try { data = await res.json(); } catch (err) { /* non-JSON body */ }
-  if (!res.ok) throw new Error((data && (data.error || data.detail)) || `Request failed (${res.status})`);
-  return data;
-}
-
 /* ---------- toast ---------- */
 let _toastTimer = null;
 function toast(message, tone = "") {
@@ -116,28 +103,187 @@ function toast(message, tone = "") {
   _toastTimer = setTimeout(() => { el.className = "toast"; }, 3200);
 }
 
-/* ---------- local account (demo, browser only) ---------- */
-function getUser() {
+/* ---------- session storage (Supabase tokens) ---------- */
+function _readStored(key) {
   try {
-    const raw = localStorage.getItem(BL_USER_KEY);
-    if (!raw) return null;
-    const u = JSON.parse(raw);
-    return u && typeof u === "object" && u.name && u.email ? u : null;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
   } catch (err) { return null; }
 }
+function _writeStored(key, value) {
+  try {
+    if (value == null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) { /* storage blocked */ }
+}
+function getSession() {
+  const s = _readStored(BL_SESSION_KEY);
+  return s && typeof s === "object" && s.access_token ? s : null;
+}
+function getUser() {
+  const u = _readStored(BL_USER_KEY);
+  if (!u || typeof u !== "object" || !u.name || !u.email) return null;
+  // A cached profile without a real Supabase session is an old local-only account.
+  if (!getSession()) return null;
+  return u;
+}
 function setUser(user) {
-  try { localStorage.setItem(BL_USER_KEY, JSON.stringify(user)); } catch (err) { /* storage blocked */ }
+  _writeStored(BL_USER_KEY, user);
   return user;
 }
-function clearUser() {
-  try { localStorage.removeItem(BL_USER_KEY); } catch (err) { /* ignore */ }
+function setSession(data) {
+  if (!data || !data.session || !data.session.access_token) return null;
+  const s = data.session;
+  _writeStored(BL_SESSION_KEY, {
+    access_token: s.access_token,
+    refresh_token: s.refresh_token || "",
+    expires_at: Number(s.expires_at) || 0,
+    token_type: s.token_type || "bearer",
+  });
+  if (data.user) _writeStored(BL_USER_KEY, data.user);
+  return data.user || getUser();
 }
+function clearSession() {
+  _writeStored(BL_SESSION_KEY, null);
+  _writeStored(BL_USER_KEY, null);
+}
+function clearUser() { clearSession(); } // kept for older callers
+
+/* ---------- authenticated API ---------- */
+let _refreshPromise = null;
+async function refreshSession() {
+  const sess = getSession();
+  if (!sess || !sess.refresh_token) return false;
+  if (_refreshPromise) return _refreshPromise;
+  _refreshPromise = (async () => {
+    try {
+      const res = await fetch("/api/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: sess.refresh_token }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data || !data.session || !data.session.access_token) return false;
+      setSession(data);
+      return true;
+    } catch (err) {
+      return false;
+    } finally {
+      _refreshPromise = null;
+    }
+  })();
+  return _refreshPromise;
+}
+
+function _loginUrlForPage() {
+  const path = location.pathname;
+  const marker = "/pages/";
+  const idx = path.indexOf(marker);
+  const rel = idx >= 0 ? "../" + path.slice(idx + marker.length) : "../capture/Capture.html";
+  return "../login-signup/LoginSignUp.html?next=" + encodeURIComponent(rel);
+}
+function handleAuthFailure() {
+  clearSession();
+  if (!location.pathname.endsWith("/LoginSignUp.html")) location.replace(_loginUrlForPage());
+}
+
+function _apiError(data, res) {
+  let msg = data && (data.detail || data.error || data.message);
+  if (Array.isArray(msg)) msg = msg.map((m) => (m && m.msg) || String(m)).join(" ");
+  if (msg && typeof msg === "object") msg = msg.message || "";
+  return new Error(msg || `Request failed (${res.status})`);
+}
+
+async function _fetchWithAuth(url, options = {}, auth = true, allowRefresh = true) {
+  const { token, ...fetchOpts } = options;
+  const headers = new Headers(fetchOpts.headers || {});
+  let body = fetchOpts.body;
+  if (body && typeof body === "object" && !(body instanceof FormData) && !(body instanceof Blob) && !(body instanceof URLSearchParams)) {
+    if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    body = JSON.stringify(body);
+  }
+  const authToken = token !== undefined ? token : (auth ? (getSession() || {}).access_token : null);
+  if (authToken) headers.set("Authorization", `Bearer ${authToken}`);
+
+  let res;
+  try {
+    res = await fetch(url, { ...fetchOpts, headers, body });
+  } catch (err) {
+    throw new Error("Could not reach the BumbleLens server. Is server.py still running?");
+  }
+  if (res.status === 401 && auth && allowRefresh && token === undefined) {
+    const refreshed = await refreshSession();
+    if (refreshed) return _fetchWithAuth(url, options, true, false);
+  }
+  return res;
+}
+
+async function apiJson(url, options = {}) {
+  const { auth = true, token, ...rest } = options;
+  const res = await _fetchWithAuth(url, { ...rest, token }, auth);
+  if (res.status === 401 && auth && token === undefined) {
+    handleAuthFailure();
+    throw new Error("Please log in to continue.");
+  }
+  let data = null;
+  const text = await res.text();
+  if (text) { try { data = JSON.parse(text); } catch (err) { /* non-JSON body */ } }
+  if (!res.ok) throw _apiError(data, res);
+  return data;
+}
+
+async function apiDownload(url, filename) {
+  const res = await _fetchWithAuth(url, {}, true);
+  if (res.status === 401) {
+    handleAuthFailure();
+    throw new Error("Please log in to continue.");
+  }
+  if (!res.ok) {
+    let data = null;
+    try { data = await res.json(); } catch (err) { /* ignore */ }
+    throw _apiError(data, res);
+  }
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+}
+
+function refreshUser() {
+  if (!getSession()) return Promise.resolve(null);
+  return apiJson("/api/auth/me").then((data) => {
+    if (!data || !data.user) return null;
+    const prev = getUser();
+    const next = setUser(data.user);
+    if (prev && prev.role !== next.role) location.reload();
+    return next;
+  }).catch(() => null);
+}
+
+async function logout() {
+  const sess = getSession();
+  try {
+    if (sess && sess.access_token) {
+      await fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${sess.access_token}` } });
+    }
+  } catch (err) { /* clear locally either way */ }
+  clearSession();
+  location.href = "../landing-page/LandingPage.html";
+}
+
 function requireAuth(next = "../capture/Capture.html") {
   const user = getUser();
   if (!user) {
     location.replace("../login-signup/LoginSignUp.html?next=" + encodeURIComponent(next));
     return null;
   }
+  refreshUser(); // validates the token + picks up role changes
   return user;
 }
 function initials(name) {
@@ -196,7 +342,6 @@ function mountNav(active) {
 
   const btn = qs("#userBtn", host);
   const dd = qs("#userDropdown", host);
-  const closeMenu = () => { btn.setAttribute("aria-expanded", "false"); dd.hidden = true; };
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     const open = dd.hidden;
@@ -219,9 +364,8 @@ function mountNav(active) {
       }
     });
   }
-  const logout = () => { clearUser(); location.href = "../landing-page/LandingPage.html"; };
-  qs("#logoutBtn", host).addEventListener("click", logout);
-  qs("#mobileLogoutBtn", host).addEventListener("click", logout);
+  qs("#logoutBtn", host).addEventListener("click", (e) => { e.preventDefault(); logout(); });
+  qs("#mobileLogoutBtn", host).addEventListener("click", (e) => { e.preventDefault(); logout(); });
 
   const menu = qs("#mobileMenu", host);
   qs("#mobileMenuBtn", host).addEventListener("click", () => menu.showModal());
@@ -285,6 +429,9 @@ function openMemoryDialog(entry, { onDelete } = {}) {
   if (old) old.remove();
   const m = mood(entry.dominant_emotion);
   const faces = Math.max(1, Number(entry.face_count) || 1);
+  const owner = entry.user_email || entry.user_name
+    ? `<p class="card-sub">By ${esc(entry.user_name || "Member")}${entry.user_email ? " · " + esc(entry.user_email) : ""}</p>`
+    : "";
   const dlg = document.createElement("dialog");
   dlg.id = "memoryDialog";
   dlg.className = "modal modal-wide";
@@ -293,6 +440,7 @@ function openMemoryDialog(entry, { onDelete } = {}) {
       <div>
         <h2 class="modal-title">${m.emoji} ${esc(cap(entry.dominant_emotion || "unknown"))} · ${esc(m.label)}</h2>
         <p class="card-sub">${esc(fmtDateTime(entry.created_at))} · ${faces} ${faces === 1 ? "face" : "faces"} · ${Math.round(Number(entry.confidence) || 0)}% confidence</p>
+        ${owner}
       </div>
       <button type="button" class="icon-btn" data-close aria-label="Close">${icon("close")}</button>
     </div>
@@ -323,6 +471,6 @@ function setBusy(btn, busy, busyText) {
     btn.innerHTML = busyText || btn.innerHTML;
   } else {
     btn.disabled = false;
-    if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+    if (btn.dataset.label) { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; }
   }
 }

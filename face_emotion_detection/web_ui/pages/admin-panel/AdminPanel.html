@@ -19,11 +19,11 @@
     <header class="page-head">
       <div>
         <span class="eyebrow">Admin</span>
-        <h1 class="page-title">Admin overview</h1>
-        <p class="page-sub">A live look at this BumbleLens instance — model status, saved logs and your overall mood mix.</p>
+        <h1 class="page-title">Admin panel</h1>
+        <p class="page-sub">Global view of every account and scan — promote/demote roles and inspect or delete any log.</p>
         <span class="admin-note">
           <svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
-          Local single-device instance · all data stays on this machine
+          Supabase-backed · owners only
         </span>
       </div>
       <div class="head-actions">
@@ -50,30 +50,30 @@
       <div class="stats-grid">
         <article class="card stat-card">
           <div class="stat-icon" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.82 7 23l-5-5-8.5 8.5L3 17"/></svg>
           </div>
-          <div class="stat-label">Total snaps</div>
-          <div class="stat-value" id="adTotal">–</div>
-          <div class="stat-sub" id="adTotalSub">no snaps yet</div>
+          <div class="stat-label">Total users</div>
+          <div class="stat-value" id="adTotalUsers">–</div>
+          <div class="stat-sub" id="adTotalUsersSub">registered accounts</div>
         </article>
         <article class="card stat-card">
           <div class="stat-icon cyan" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h2.6l1.4-2.2h7L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
           </div>
-          <div class="stat-label">Faces detected</div>
-          <div class="stat-value" id="adFaces">–</div>
-          <div class="stat-sub" id="adFacesSub">across analyzed photos</div>
-        </article>
-        <article class="card stat-card">
-          <div class="stat-icon yellow" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0"/><path d="M9 9.6v.1"/><path d="M15 9.6v.1"/></svg>
-          </div>
-          <div class="stat-label">Top global mood</div>
-          <div class="stat-value is-text" id="adMood">–</div>
-          <div class="stat-sub" id="adMoodSub">no moods yet</div>
+          <div class="stat-label">Total scans</div>
+          <div class="stat-value" id="adTotalLogs">–</div>
+          <div class="stat-sub" id="adTotalLogsSub">across all accounts</div>
         </article>
         <article class="card stat-card">
           <div class="stat-icon mint" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></svg>
+          </div>
+          <div class="stat-label">Total faces</div>
+          <div class="stat-value" id="adTotalFaces">–</div>
+          <div class="stat-sub" id="adTotalFacesSub">detected overall</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-icon yellow" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.5L13 3Z"/></svg>
           </div>
           <div class="stat-label">AI model</div>
@@ -83,18 +83,38 @@
       </div>
 
       <div class="admin-grid">
+        <!-- Users & roles -->
         <section class="card card-pad">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Recent logs</h2>
-              <p class="card-sub">Click any row to inspect the full mood breakdown</p>
+              <h2 class="card-title">Users &amp; roles</h2>
+              <p class="card-sub">Promote or demote any account. Admins can see and manage every log.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="adUsersWrap">
+            <table class="data" aria-label="All users">
+              <thead>
+                <tr><th>Avatar</th><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr>
+              </thead>
+              <tbody id="adUserBody"></tbody>
+            </table>
+          </div>
+          <p class="muted" id="adUserEmpty" hidden style="padding:16px 4px;font-size:13.5px">No users found.</p>
+        </section>
+
+        <!-- All logs -->
+        <section class="card card-pad">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">All logs (every account)</h2>
+              <p class="card-sub">Click a row to inspect the full mood breakdown. Admins can delete any log.</p>
             </div>
             <span class="chip" id="adLogCount"></span>
           </div>
           <div class="table-wrap" id="adTableWrap">
-            <table class="data" aria-label="Recent emotion logs">
+            <table class="data" aria-label="All emotion logs">
               <thead>
-                <tr><th>Photo</th><th>Mood</th><th>Confidence</th><th>Faces</th><th>Date</th></tr>
+                <tr><th>Photo</th><th>Mood</th><th>Confidence</th><th>Faces</th><th>Owner</th><th>Date</th><th>Actions</th></tr>
               </thead>
               <tbody id="adLogBody"></tbody>
             </table>
@@ -102,9 +122,10 @@
           <p class="muted" id="adLogEmpty" hidden style="padding:16px 4px;font-size:13.5px">No snaps yet — logs appear as soon as someone uses the camera.</p>
         </section>
 
+        <!-- Global mix -->
         <section class="card card-pad">
           <h2 class="card-title">Global emotion mix</h2>
-          <p class="card-sub">All saved snaps on this device</p>
+          <p class="card-sub">All saved snaps across every account</p>
           <div class="mix-list" id="adMix"></div>
         </section>
       </div>

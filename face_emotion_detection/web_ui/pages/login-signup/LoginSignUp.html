@@ -11,6 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/app.css">
   <link rel="stylesheet" href="../../assets/landing.css">
+  <style>
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .link-btn { border: 0; background: none; padding: 4px 2px; color: var(--primary); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .link-btn:hover { color: #fff; text-decoration: underline; }
+    .form-notice {
+      padding: 10px 13px; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.5;
+      background: rgba(143, 240, 196, 0.12); border: 1px solid rgba(143, 240, 196, 0.4); color: #bff7db;
+    }
+  </style>
 </head>
 <body data-page="auth">
 
@@ -35,7 +44,7 @@
         <p>Your private mood studio — snap goofy faces, collect memories, and see which mood wins.</p>
         <ul class="auth-perks">
           <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Real face &amp; emotion reading</li>
-          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Private album saved on this device</li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Private album tied to your account</li>
           <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Playful mood charts &amp; streaks</li>
         </ul>
         <a class="auth-back" href="../landing-page/LandingPage.html">← Back home</a>
@@ -68,13 +77,16 @@
         <!-- LOG IN -->
         <form id="loginForm" class="auth-form" novalidate>
           <h2>Welcome back 💛</h2>
-          <p class="muted">Log in to open your camera and mood album.</p>
+          <p class="muted">Log in to open your camera and private mood album.</p>
           <div class="field">
             <label for="loginEmail">Email</label>
             <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="honey@bumblelens.app" required>
           </div>
           <div class="field">
-            <label for="loginPass">Password</label>
+            <div class="label-row">
+              <label for="loginPass">Password</label>
+              <button type="button" class="link-btn" id="forgotBtn">Forgot password?</button>
+            </div>
             <div class="pass-wrap">
               <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="Your password" required>
               <button type="button" class="pass-toggle" data-for="loginPass" aria-label="Show password">
@@ -83,15 +95,16 @@
             </div>
           </div>
           <p class="form-error" id="loginError" role="alert" hidden></p>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">Log in</button>
+          <p class="form-notice" id="loginNotice" role="status" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">Log in</button>
           <button class="btn btn-secondary btn-block" type="button" id="demoBtn">Try the demo as Honey ✨</button>
-          <p class="demo-note">Local demo: accounts stay in this browser only — nothing leaves your device.</p>
+          <p class="demo-note">Demo opens the owner account. New here? Sign up with your email — photos stay private to your account.</p>
         </form>
 
         <!-- SIGN UP -->
         <form id="signupForm" class="auth-form" novalidate hidden>
           <h2>Join BumbleLens ✨</h2>
-          <p class="muted">Create a local account and start your mood album.</p>
+          <p class="muted">Create your account and start your private mood album.</p>
           <div class="field">
             <label for="suName">Display name</label>
             <input id="suName" class="input" type="text" autocomplete="nickname" maxlength="24" placeholder="e.g. Honey" required>
@@ -114,8 +127,44 @@
             <input id="suPass2" class="input" type="password" autocomplete="new-password" placeholder="Type it once more" required>
           </div>
           <p class="form-error" id="signupError" role="alert" hidden></p>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">Create account</button>
-          <p class="demo-note">Your account and photos are stored on this device. Cloud accounts arrive with the Supabase phase.</p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="signupSubmit">Create account</button>
+          <p class="demo-note">Your photos are stored privately in your own album. We'll email you a link to confirm your account.</p>
+        </form>
+
+        <!-- FORGOT PASSWORD -->
+        <form id="recoverForm" class="auth-form" novalidate hidden>
+          <h2>Forgot your password? 🔑</h2>
+          <p class="muted">Enter the email you signed up with and we'll send a secure reset link.</p>
+          <div class="field">
+            <label for="recoverEmail">Email</label>
+            <input id="recoverEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <p class="form-error" id="recoverError" role="alert" hidden></p>
+          <p class="form-notice" id="recoverNotice" role="status" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="recoverSubmit">Send reset link</button>
+          <button class="btn btn-secondary btn-block" type="button" data-back-login>Back to log in</button>
+        </form>
+
+        <!-- RESET PASSWORD (recovery link) -->
+        <form id="resetForm" class="auth-form" novalidate hidden>
+          <h2>Choose a new password 🔐</h2>
+          <p class="muted">You're resetting the password for your BumbleLens account.</p>
+          <div class="field">
+            <label for="resetPass">New password</label>
+            <div class="pass-wrap">
+              <input id="resetPass" class="input" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+              <button type="button" class="pass-toggle" data-for="resetPass" aria-label="Show password">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="resetPass2">Confirm new password</label>
+            <input id="resetPass2" class="input" type="password" autocomplete="new-password" placeholder="Type it once more" required>
+          </div>
+          <p class="form-error" id="resetError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="resetSubmit">Update password</button>
+          <button class="btn btn-secondary btn-block" type="button" data-back-login>Back to log in</button>
         </form>
       </div>
     </section>

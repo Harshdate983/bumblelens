@@ -1,4 +1,4 @@
-/* BumbleLens — Admin overview: real logs, model health and global mood mix for this local instance. */
+/* BumbleLens — Admin panel: all users, all logs, global mix (Supabase backend). */
 (function () {
   const user = requireAuth("../admin-panel/AdminPanel.html");
   if (!user) return;
@@ -11,8 +11,8 @@
     return;
   }
 
-  const body = qs("#adminBody");
-  const tbody = qs("#adLogBody");
+  const userBody = qs("#adUserBody");
+  const logBody = qs("#adLogBody");
   let entries = [];
   let healthTimer = null;
 
@@ -38,18 +38,25 @@
     if (health && !health.model_ready) healthTimer = setTimeout(loadHealth, 4000);
   }
 
+  function roleChipHtml(role) {
+    const isAdmin = role === "admin";
+    const bg = isAdmin ? "rgba(255,143,199,0.12)" : "rgba(124,227,255,0.12)";
+    const fg = isAdmin ? "#ff8fc7" : "#7de3ff";
+    return `<span class="chip" style="display:inline-block;background:${bg};color:${fg}">${isAdmin ? "👑 Admin" : "🌱 User"}</span>`;
+  }
+
   async function deleteEntry(entry) {
     const ok = await blConfirm({
       emoji: "🥺",
       title: "Delete this log?",
-      message: `${cap(entry.dominant_emotion || "This")} from ${fmtDateTime(entry.created_at)} will be removed from the album and all charts.`,
+      message: `${cap(entry.dominant_emotion || "This")} from ${fmtDateTime(entry.created_at)} will be removed from all albums and charts.`,
       confirmText: "Delete",
       cancelText: "Keep it",
       danger: true,
     });
     if (!ok) return;
     try {
-      await apiJson(`/api/history/${encodeURIComponent(entry.id)}`, { method: "DELETE" });
+      await apiJson(`/api/admin/logs/${encodeURIComponent(entry.id)}`, { method: "DELETE" });
       toast("Log deleted", "ok");
       load();
     } catch (err) {
@@ -57,44 +64,83 @@
     }
   }
 
+  async function changeRole(targetId, targetName, newRole) {
+    if (targetId === user.id) {
+      toast("You can't change your own role — ask another admin.", "error");
+      return;
+    }
+    const verb = newRole === "admin" ? "Promote" : "Demote";
+    const ok = await blConfirm({
+      emoji: "🎭",
+      title: `${verb} ${esc(targetName)}?`,
+      message: `Set ${esc(targetName)} to ${newRole === "admin" ? "admin" : "user"}? They will ${newRole === "admin" ? "gain" : "lose"} access to the admin panel.`,
+      confirmText: `${verb} now`,
+      cancelText: "Cancel",
+      danger: newRole === "admin",
+    });
+    if (!ok) return;
+    try {
+      const data = await apiJson(`/api/admin/users/${encodeURIComponent(targetId)}/role`, {
+        method: "PATCH",
+        body: { role: newRole },
+      });
+      toast(`${esc(targetName)} is now a ${data.user.role}.`, "ok");
+      load();
+    } catch (err) {
+      toast((err && err.message) || "Couldn't change that role.", "error");
+    }
+  }
+
   async function load() {
     const btn = qs("#refreshBtn");
     btn.disabled = true;
     try {
-      const [hist, an] = await Promise.all([
-        apiJson("/api/history"),
-        apiJson("/api/analytics?range=all"),
-      ]);
-      entries = Array.isArray(hist.entries) ? hist.entries : [];
-      body.hidden = false;
+      const data = await apiJson("/api/admin/overview");
+      qs("#adminBody").hidden = false;
 
       // Stats
-      qs("#adTotal").textContent = entries.length;
-      qs("#adTotalSub").textContent = entries.length ? `latest ${fmtDateTime(entries[0].created_at)}` : "no snaps yet";
-      const faces = entries.reduce((sum, e) => sum + Math.max(1, Number(e.face_count) || 0), 0);
-      qs("#adFaces").textContent = faces;
-      qs("#adFacesSub").textContent = entries.length ? "saved from analyzed photos" : "waiting for the first face";
-      if (entries.length && Number(an.total) > 0) {
-        const m = mood(an.top_mood);
-        qs("#adMood").innerHTML = `<span class="stat-emoji" aria-hidden="true">${m.emoji}</span> ${esc(cap(an.top_mood))}`;
-        qs("#adMoodSub").textContent = `${Math.round((Number(an.top_n) || 0) / Math.max(1, an.total) * 100)}% of all snaps`;
-      } else {
-        qs("#adMood").textContent = "–";
-        qs("#adMoodSub").textContent = "no moods yet";
-      }
+      qs("#adTotalUsers").textContent = data.total_users ?? 0;
+      qs("#adTotalLogs").textContent = data.total_logs ?? 0;
+      qs("#adTotalFaces").textContent = data.total_faces ?? 0;
 
-      // Logs table
-      tbody.innerHTML = entries.slice(0, 12).map((e) => {
+      // Users table
+      const users = Array.isArray(data.users) ? data.users : [];
+      userBody.innerHTML = users.map((u) => {
+        const isSelf = u.id === user.id;
+        return `<tr data-id="${esc(u.id)}"${isSelf ? ' title="Your own account"' : ""}>
+          <td><span class="avatar" aria-hidden="true">${esc(initials(u.name || "U"))}</span></td>
+          <td>${esc(u.name || "User")}</td>
+          <td>${esc(u.email || "")}</td>
+          <td>${roleChipHtml(u.role)}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" data-id="${esc(u.id)}" data-name="${esc(u.name || "User")}" data-role="${u.role}"${isSelf ? " disabled" : ""}>
+              ${u.role === "admin" ? "Demote" : "Promote"}
+            </button>
+          </td>
+        </tr>`;
+      }).join("");
+      qs("#adUserEmpty").hidden = users.length > 0;
+
+      // Logs table (all accounts)
+      entries = Array.isArray(data.entries) ? data.entries : [];
+      logBody.innerHTML = entries.map((e) => {
         const m = mood(e.dominant_emotion);
+        const ownerName = esc(e.user_name || "Member");
+        const ownerEmail = e.user_email ? ` · ${esc(e.user_email)}` : "";
         return `<tr data-id="${esc(e.id)}" tabindex="0" style="cursor:pointer" aria-label="Inspect ${esc(cap(e.dominant_emotion || "unknown"))} log from ${esc(fmtDateTime(e.created_at))}">
           <td><img class="log-thumb" src="${esc(e.annotated_url || e.image_url || "")}" data-fallback="${esc(e.image_url || "")}" alt="" loading="lazy"></td>
           <td><span class="mood-chip" style="--mood:${m.color}">${m.emoji} ${esc(cap(e.dominant_emotion || "unknown"))}</span></td>
           <td>${Math.round(Number(e.confidence) || 0)}%</td>
           <td>${Math.max(1, Number(e.face_count) || 1)}</td>
+          <td>${ownerName}${ownerEmail}</td>
           <td>${esc(fmtDateTime(e.created_at))}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" data-view="${esc(e.id)}">Inspect</button>
+            <button class="btn btn-danger btn-sm" data-del="${esc(e.id)}">Delete</button>
+          </td>
         </tr>`;
       }).join("");
-      qsa("img[data-fallback]", tbody).forEach((img) => {
+      qsa("img[data-fallback]", logBody).forEach((img) => {
         img.addEventListener("error", () => {
           const fb = img.dataset.fallback;
           if (fb && img.getAttribute("src") !== fb) img.src = fb;
@@ -102,10 +148,11 @@
       });
       qs("#adLogEmpty").hidden = entries.length > 0;
       qs("#adTableWrap").hidden = entries.length === 0;
-      qs("#adLogCount").textContent = entries.length > 12 ? `showing 12 of ${entries.length}` : `${entries.length} total`;
+      qs("#adLogCount").textContent = entries.length > 0 ? `${entries.length} total` : "no logs";
 
       // Global mix
       const mix = qs("#adMix");
+      const an = data.analytics || {};
       if (Number(an.total) > 0 && Array.isArray(an.donut)) {
         mix.innerHTML = an.donut.map((d) => {
           const m = mood(d.emotion);
@@ -127,20 +174,30 @@
     }
   }
 
-  function findEntry(id) { return entries.find((e) => e.id === id); }
+  // Users table: promote/demote
+  userBody.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-id][data-role]");
+    if (!btn) return;
+    changeRole(btn.dataset.id, btn.dataset.name, btn.dataset.role === "admin" ? "user" : "admin");
+  });
 
-  tbody.addEventListener("click", (e) => {
+  // Logs table: inspect or delete
+  logBody.addEventListener("click", (e) => {
+    const viewBtn = e.target.closest("button[data-view]");
+    const delBtn = e.target.closest("button[data-del]");
     const row = e.target.closest("tr[data-id]");
     if (!row) return;
-    const entry = findEntry(row.dataset.id);
-    if (entry) openMemoryDialog(entry, { onDelete: deleteEntry });
+    const entry = entries.find((en) => en.id === row.dataset.id);
+    if (!entry) return;
+    if (viewBtn) openMemoryDialog(entry, { onDelete: deleteEntry });
+    if (delBtn) deleteEntry(entry);
   });
-  tbody.addEventListener("keydown", (e) => {
+  logBody.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     const row = e.target.closest("tr[data-id]");
     if (!row) return;
     e.preventDefault();
-    const entry = findEntry(row.dataset.id);
+    const entry = entries.find((en) => en.id === row.dataset.id);
     if (entry) openMemoryDialog(entry, { onDelete: deleteEntry });
   });
 

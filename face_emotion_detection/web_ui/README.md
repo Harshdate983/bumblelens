@@ -1,7 +1,7 @@
 # BumbleLens Web App 🐝💛
 
 The real BumbleLens interface: clean HTML + CSS + vanilla JS pages served by the FastAPI
-backend in `../server.py`, wired to live DeepFace emotion analysis, a local mood album,
+backend in `../server.py`, wired to live DeepFace emotion analysis, a private Supabase mood album,
 charts, profile settings and an owner-only admin overview.
 
 No build step, no Tailwind CDN, no framework. Icons are inline SVG, fonts are Fredoka +
@@ -27,8 +27,8 @@ phone URL on your Wi-Fi (e.g. `http://192.168.1.20:8000`). Press `Ctrl+C` to sto
 
 `../deploy_hf.py` uploads this UI together with the FastAPI backend to a free Hugging Face
 Space (Gradio SDK, no Docker). The Space URL (`https://<your-space>.hf.space`) is trusted
-HTTPS, so the live camera works on phones with no certificate warning. The hosted album is
-shared and stored on the Space's ephemeral disk — it resets when the Space restarts.
+HTTPS, so the live camera works on phones with no certificate warning. Data persists in
+Supabase (Postgres + private Storage), so albums and accounts survive Space restarts.
 
 ## Using the camera on your phone 📱
 
@@ -67,7 +67,7 @@ secure, so the browser blocks the live preview. BumbleLens handles both cases:
 | Page | File | What it does |
 | --- | --- | --- |
 | Landing | `pages/landing-page/LandingPage.html` | Guest/auth-aware hero with an illustrated mood-read preview (CSS only), steps, features and CTA |
-| Log in / Sign up | `pages/login-signup/LoginSignUp.html` | Local accounts, validation, demo login as Honey, safe `next` redirect |
+| Log in / Sign up | `pages/login-signup/LoginSignUp.html` | Supabase accounts, validation, demo login as Honey, safe `next` redirect |
 | Capture | `pages/capture/Capture.html` | Live camera or phone-camera fallback, upload, real analysis, annotated result with all 7 mood bars |
 | Album | `pages/history/History.html` | All saved memories, mood filter chips with counts, sort, load more, detail dialog, delete, CSV export |
 | Analytics | `pages/analytics/PersonalAnalytics.html` | 7-day / 30-day / all-time stats, SVG donut, daily mood-flow chart, weekday insights |
@@ -76,19 +76,21 @@ secure, so the browser blocks the live preview. BumbleLens handles both cases:
 
 `index.html` redirects to the landing page.
 
-## Accounts (local demo)
+## Accounts (Supabase Auth)
 
-Auth is browser-only for now (`localStorage` key `bumblelens.user.v1`) and will be
-replaced by Supabase Auth when the online backend is connected.
+Auth is handled by Supabase Auth (signup, login, sessions, password reset) via the backend's
+`/api/auth/*` endpoints. Session tokens are stored in `localStorage` under
+`bumblelens.session.v1` and `bumblelens.user.v1`.
 
 - **Try the demo as Honey** → owner/admin account (`honey@bumblelens.app`), sees the Admin tab.
-- **Sign up** → creates a local member account (`role: "user"`); the Admin tab stays hidden
-  and the Admin page shows an "Admins only" card if opened directly.
-- Any account starting with `honey` (e.g. `honey@…`) is treated as the owner.
+- **Sign up** → creates a Supabase member account (`role: "user`); the Admin tab stays hidden
+  and the Admin page shows an "Admins only" card if opened directly. Email confirmation is
+  required before the first login.
+- Admin accounts can promote/demote other users and inspect or delete any log from the
+  Admin panel.
 
-Album data is **not** per-account yet — it is one local album stored by the server. On the
-hosted Hugging Face demo the album is shared by all visitors and resets whenever the Space
-restarts.
+Album data is per-account and stored in your private Supabase `emotion-photos` bucket with
+metadata in the `emotion_logs` table (RLS protects cross-user access).
 
 ## Backend API (in `../server.py`)
 
@@ -100,13 +102,12 @@ restarts.
 | `DELETE` | `/api/history/{id}` | Delete one entry and its two image files |
 | `DELETE` | `/api/history` | Delete all entries and images (`Profile → Delete all my data`) |
 | `GET` | `/api/analytics?range=7\|30\|all` | Totals, streak, average confidence, donut data, timeline, weekday insights |
-| `GET` | `/api/images/{filename}` | Serves saved album images |
 | `GET` | `/api/health` | `{status, model_ready}` — used by the Admin model status pill |
 
-Analysis logic lives in `../emotion_service.py`, album storage in `../web_store.py`.
-Saved data lives in `face_emotion_detection/data/history.json` and
-`face_emotion_detection/data/images/` — delete those (or use Profile → Delete all my data)
-to reset the app.
+Analysis logic lives in `../emotion_service.py`. Album storage and Supabase REST calls live
+in `../supabase_store.py`. Data persists in your Supabase project (Postgres `emotion_logs`
+table + private `emotion-photos` Storage bucket). Use Profile → Delete all my data to reset
+your own account's data.
 
 ## File structure
 
@@ -153,5 +154,5 @@ cards. All tokens and shared components live in `assets/app.css`.
 - `hf_app.py` / `deploy_hf.py` / `requirements-hf.txt` — Hugging Face Spaces (Gradio SDK) entry + deploy helper + cloud pins
 - `make_cert.py` — self-signed HTTPS certificate helper for phone live preview
 - `emotion_service.py` — DeepFace wrapper (`warmup`, `analyze_image`, `annotate_image`, `compress_image`)
-- `web_store.py` — JSON album storage (`save_entry`, `load_entries`, `delete_entry`, `delete_all_entries`)
+- `supabase_store.py` — Supabase REST client (auth, Postgres, private Storage)
 - `app.py`, `detector.py`, `config.py` — the original desktop OpenCV app, untouched

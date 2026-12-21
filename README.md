@@ -2,7 +2,7 @@
 
 A face & emotion detection system with a playful BumbleLens interface. It reads faces
 with **DeepFace** (7 emotions: happy, sad, angry, fear, surprise, disgust, neutral),
-saves every scan to a private local album, and turns them into mood charts.
+saves every scan to a private Supabase album tied to your account, and turns them into mood charts.
 
 Two apps share one detection pipeline:
 
@@ -15,11 +15,10 @@ Two apps share one detection pipeline:
 
 - **Capture** — live camera on desktop/HTTPS, or your phone's native camera as a fallback
   on plain HTTP; upload from gallery; annotated result with all 7 emotion bars.
-- **Mood album** — every scan saved locally (original + annotated photo), mood filters,
-  sorting, detail view, delete, CSV export.
+- **Mood album** — every scan saved privately to your Supabase account (original + annotated photo), mood filters, sorting, detail view, delete, CSV export.
 - **Analytics** — 7/30/all-time totals, confidence, streaks, SVG donut, daily mood flow,
   happiest/snarkiest weekday insights.
-- **Profile & admin** — local demo accounts, editable profile, wipe-all-data, owner-only
+- **Profile & admin** — Supabase Auth accounts, editable profile, wipe-all-data, owner-only
   admin overview with model health and global emotion mix.
 - **Phone camera** — `make_cert.py` generates a self-signed HTTPS cert (SANs include your
   LAN IP) so `getUserMedia` works on your phone over Wi-Fi.
@@ -69,8 +68,8 @@ different Space name, or `HF_TOKEN` / `--token` for non-interactive auth.
 
 Hosted demo notes:
 
-- The album and demo accounts live on the Space's **ephemeral** disk and reset when the
-  Space restarts or rebuilds. Persistent accounts + storage (Supabase) are the next phase.
+- Persistent accounts + storage via Supabase: albums, roles and analytics survive Space
+  restarts because data lives in Supabase Postgres + private Storage, not on the Space disk.
 - Free CPU Spaces sleep after inactivity; the first visit wakes the app in ~30–60 s, and
   the first scan warms up the DeepFace model (~30 s).
 - `requirements-hf.txt` pins the Space's own stack (Gradio 3.50.2 runtime, FastAPI
@@ -112,5 +111,6 @@ uses only mascot images; there are no stock or personal photos in the repo.
 ## Notes
 
 - Analysis runs locally via DeepFace/TensorFlow; no cloud APIs and no API keys.
-- Auth in the web UI is a local demo (`localStorage`) until a hosted backend is connected.
+- Auth in the web UI uses Supabase Auth (signup, login, sessions, password reset) backed by
+  your Supabase project; no local demo accounts.
 - The desktop app (`app.py`) is untouched and still works independently of the web app.

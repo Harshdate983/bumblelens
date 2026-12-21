@@ -175,8 +175,13 @@
   loadMoreBtn.addEventListener("click", () => { state.limit += PAGE; render(); });
   qs("#clearFilterBtn").addEventListener("click", () => { state.filter = "all"; state.limit = PAGE; renderFilters(); render(); });
   qs("#retryBtn").addEventListener("click", load);
-  qs("#exportBtn").addEventListener("click", (e) => {
-    if (!state.entries.length) { e.preventDefault(); toast("Nothing to export yet — take your first snap!", "error"); }
+  qs("#exportBtn").addEventListener("click", async (e) => {
+    if (!state.entries.length) { e.preventDefault(); toast("Nothing to export yet — take your first snap!", "error"); return; }
+    try {
+      await apiDownload("/api/history/export.csv", "emotion_history.csv");
+    } catch (err) {
+      toast((err && err.message) || "Couldn't export your album.", "error");
+    }
   });
   grid.addEventListener("click", (e) => {
     const del = e.target.closest("[data-del]");

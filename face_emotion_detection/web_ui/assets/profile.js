@@ -1,4 +1,4 @@
-/* BumbleLens — Profile: local account details, live album stats, edit and wipe. */
+/* BumbleLens — Profile: Supabase account, album stats, edit display name and wipe. */
 (function () {
   const user = requireAuth("../profile/Profile.html");
   if (!user) return;
@@ -43,39 +43,44 @@
     }
   }
 
-  qsa("#editName, #editEmail").forEach((el) => el.addEventListener("input", () => el.classList.remove("is-invalid")));
+  qs("#editName, #editEmail").forEach((el) => el.addEventListener("input", () => el.classList.remove("is-invalid")));
 
-  qs("#profileForm").addEventListener("submit", (e) => {
+  /* edit display name (PATCH /api/profile) — email is read-only, set by Supabase */
+  qs("#profileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = qs("#profileError");
     err.hidden = true;
     const name = qs("#editName").value.trim();
-    const email = qs("#editEmail").value.trim().toLowerCase();
     let msg = "";
     if (name.length < 2) {
       msg = "Pick a display name with at least 2 characters.";
       qs("#editName").classList.add("is-invalid");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      msg = "That email doesn't look right — check it once more.";
-      qs("#editEmail").classList.add("is-invalid");
     }
     if (msg) { err.textContent = msg; err.hidden = false; return; }
 
-    const cur = getUser() || user;
-    setUser({ ...cur, name, email });
-    fillProfile();
-    mountNav("profile");
-    toast("Profile updated ✨", "ok");
+    const btn = qs("#profileSaveBtn");
+    setBusy(btn, true, "Saving…");
+    try {
+      const data = await apiJson("/api/profile", { method: "PATCH", body: { name } });
+      setUser(data.user || { ...getUser(), name });
+      fillProfile();
+      mountNav("profile");
+      toast("Profile updated ✨", "ok");
+    } catch (err) {
+      qs("#profileError").textContent = (err && err.message) || "Couldn't save changes.";
+      qs("#profileError").hidden = false;
+    } finally {
+      setBusy(btn, false);
+    }
   });
 
-  const logout = () => { clearUser(); location.href = "../landing-page/LandingPage.html"; };
-  qs("#logoutBtn2").addEventListener("click", logout);
+  qs("#logoutBtn2").addEventListener("click", (e) => { e.preventDefault(); logout(); });
 
   qs("#wipeBtn").addEventListener("click", async () => {
     const ok = await blConfirm({
       emoji: "😭",
       title: "Delete all your data?",
-      message: "Every saved snap, annotated photo and mood chart on this device will be wiped forever. This can't be undone.",
+      message: "Every saved snap, annotated photo and mood chart will be wiped from your private album forever. This can't be undone.",
       confirmText: "Yes, delete all",
       cancelText: "Nevermind",
       danger: true,
@@ -83,7 +88,7 @@
     if (!ok) return;
     try {
       const res = await apiJson("/api/history", { method: "DELETE" });
-      toast(`All ${Number(res.deleted) || 0} memories deleted`, "ok");
+      toast(`All ${Number(res.deleted || 0) || 0} memories deleted`, "ok");
       loadStats();
     } catch (err) {
       toast((err && err.message) || "Couldn't delete your data", "error");
